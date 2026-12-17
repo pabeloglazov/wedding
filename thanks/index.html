@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Спасибо за покупку · Белоглазов</title>
+<title>Проверка оплаты · Белоглазов</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#131312">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
@@ -64,87 +64,117 @@ h1 em,.hero h1 em{font-style:normal!important;color:var(--muted)!important}
 .k{color:var(--muted)!important}
 @media (max-width:560px){.brand .pb-word{height:11px}.brand span{display:none}}
 h1{font-size:clamp(30px,5.4vw,46px)!important}.st b{font-size:24px!important}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="top"><a class="brand" href="../" aria-label="Beloglazov Event"><svg class="pb-mark" viewBox="0 0 100 100" width="30" height="30" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0,50a50,50 0 1,0 100,0a50,50 0 1,0 -100,0Z M9.76,50a40.24,35.68 0 1,0 80.48,0a40.24,35.68 0 1,0 -80.48,0Z M14.25,50a35.75,31.27 0 1,0 71.5,0a35.75,31.27 0 1,0 -71.5,0Z M40.48,50a9.52,9.52 0 1,0 19.04,0a9.52,9.52 0 1,0 -19.04,0Z"/></svg><img class="pb-word" src="../assets/wordmark-white.png" alt="Beloglazov Event"></a><button class="lang" id="lang">EN</button></div>
 <main><div class="box">
-  <div class="ok">✓</div>
+  <div class="ok" hidden>✓</div>
   <div class="k" id="plan"></div>
   <h1 data-t="h"></h1>
   <p class="lead" data-t="lead"></p>
-  <div id="claim"></div>
-  <div class="steps">
+  <div id="claim" aria-live="polite"></div>
+  <div class="steps" hidden>
     <div class="st"><b>1</b><div><h4 data-t="s1h"></h4><p data-t="s1p"></p></div></div>
     <div class="st"><b>2</b><div><h4 data-t="s2h"></h4><p data-t="s2p"></p></div></div>
     <div class="st"><b>3</b><div><h4 data-t="s3h"></h4><p data-t="s3p"></p></div></div>
   </div>
-  <div class="cta"><a class="btn gold" href="../secret-mission/" data-t="b1"></a><a class="btn ghost" href="https://pabeloglazov.com" target="_blank" rel="noopener" data-t="b2"></a></div>
+  <div class="cta"><a class="btn gold" href="../host/" data-t="b1"></a><a class="btn ghost" href="https://pabeloglazov.com" target="_blank" rel="noopener" data-t="b2"></a></div>
 </div></main>
 <footer data-t="foot"></footer>
 <script>
 (function () {
   var I = {
-    ru: { brand: 'Белоглазов', h: 'Спасибо! Оплата прошла', lead: 'Чек уже на вашей почте. Дальше — всё просто:',
-      s1h: 'Ссылки продублированы на почту', s1p: 'Письмо с панелью ведущего и ссылкой «Мои игры» уже отправлено на адрес из чека.',
+    ru: { brand: 'Белоглазов', h: 'Спасибо! Оплата прошла', lead: 'Доступ к игре подтверждён.',
+      missing: 'Нет данных о покупке', missingText: 'Откройте ссылку после оплаты или войдите в «Мои игры» по адресу из чека.',
+      pending: 'Проверяем оплату', failed: 'Покупку пока не удалось подтвердить',
+      mailFail: 'Письмо не отправлено. Сохраните ссылки на игру или повторите отправку.',
+      resend: 'Повторить отправку', inbox: 'Проверьте почту и папку «Спам». Войти можно и через «Мои игры».',
+      s1h: 'Сохраните ссылки', s1p: 'Откройте «Мои игры», чтобы вернуться к настройкам позже.',
       rh: 'Ваша игра готова', rp: 'Откройте панель ведущего: впишите имена пары, проверьте задания и нажмите «Открыть игру».', ra: 'Панель ведущего', rm: 'Мои игры', rg: 'Ссылка для гостей:',
-      wait: 'Проверяем оплату и создаём вашу игру…', err: 'Не получилось создать игру автоматически: ', errTail: ' Ничего страшного — оплата сохранена, я пришлю доступ вручную в течение часа.', retry: 'Попробовать ещё раз', mail: 'Письмо отправлено на ',
+      wait: 'Проверяем оплату и создаём вашу игру…', err: 'Повторите проверку или свяжитесь со мной. Повторно платить не нужно.', retry: 'Попробовать ещё раз', mail: 'Письмо отправлено на ',
       s2h: 'Настройте игру', s2p: 'Имена, задания, язык и факты о гостях — всё в панели ведущего. Можно заранее проверить на двух телефонах.',
       s3h: 'Играйте', s3p: 'Выведите QR на экран — гости сканируют и начинают. Итоги и отчёт будут в конце вечера.',
-      b1: 'Посмотреть игру', b2: 'Связаться со мной', foot: '© Павел Белоглазов · ведущий и автор игр',
+      b1: 'Мои игры', b2: 'Связаться со мной', foot: '© Павел Белоглазов · ведущий и автор игр',
       plans: { event: 'Одно мероприятие', pro: 'Подписка', 'pro-month': 'Подписка', 'pro-year': 'Подписка' }, plan0: 'Покупка' },
-    en: { brand: 'Beloglazov', h: 'Thank you! Payment received', lead: 'Your receipt is in your inbox. Here’s what happens next:',
-      s1h: 'Links are in your inbox too', s1p: 'We’ve emailed your host panel and “My games” link to the address on the receipt.',
+    en: { brand: 'Beloglazov', h: 'Thank you! Payment received', lead: 'Your game access is confirmed.',
+      missing: 'No purchase details', missingText: 'Open the link from checkout or sign in to My games with your receipt email.',
+      pending: 'Checking payment', failed: 'We couldn’t confirm your purchase yet',
+      mailFail: 'Email could not be sent. Save your game links or retry sending the email.',
+      resend: 'Resend email', inbox: 'Check your inbox and spam folder. You can also sign in through My games.',
+      s1h: 'Save your links', s1p: 'Open My games to return to your settings later.',
       rh: 'Your game is ready', rp: 'Open the host panel: add the couple’s names, check the missions and press “Open the game”.', ra: 'Host panel', rm: 'My games', rg: 'Guest link:',
-      wait: 'Checking your payment and creating your game…', err: 'We couldn’t create your game automatically: ', errTail: ' Don’t worry — your payment is safe; I’ll send your access manually within an hour.', retry: 'Try again', mail: 'Email sent to ',
+      wait: 'Checking your payment and creating your game…', err: 'Retry verification or contact me. Please do not pay again.', retry: 'Try again', mail: 'Email sent to ',
       s2h: 'Set up the game', s2p: 'Names, missions, language and guest facts — all in the host panel. Test it on two phones beforehand.',
       s3h: 'Play', s3p: 'Put the QR code on screen — guests scan and start. Results and a report are ready at the end of the night.',
-      b1: 'See the game', b2: 'Contact me', foot: '© Pavel Beloglazov · host and game author',
+      b1: 'My games', b2: 'Contact me', foot: '© Pavel Beloglazov · host and game author',
       plans: { event: 'One event', pro: 'Subscription', 'pro-month': 'Subscription', 'pro-year': 'Subscription' }, plan0: 'Purchase' }
   };
-  var API = 'https://script.google.com/macros/s/AKfycbwvLVfMge8_eCpteZrgj-MpxqO1W_TvQoMAz0jxqx42W8ySqwz2xmutpwKfVGUGZXcG3w/exec', SK = 'pb_claim_session', R = null, ERR = '';
-  var q = new URLSearchParams(location.search), plan = q.get('plan') || '';
+  var API = 'https://script.google.com/macros/s/AKfycbwvLVfMge8_eCpteZrgj-MpxqO1W_TvQoMAz0jxqx42W8ySqwz2xmutpwKfVGUGZXcG3w/exec', R = null, ERR = '', busy = false;
+  var q = new URLSearchParams(location.search);
   var sid = q.get('session_id') || '';
-  if (sid) { try { sessionStorage.setItem(SK, sid); } catch (e) {} try { history.replaceState(null, '', location.pathname + '?plan=' + encodeURIComponent(plan)); } catch (e) {} }
-  else { try { sid = sessionStorage.getItem(SK) || ''; } catch (e) {} }
+  // Only a reload of this checkout history entry should reuse the session.
+  if (sid) {
+    try { history.replaceState({ claim: sid }, '', location.pathname); } catch (e) {}
+  } else if (history.state && history.state.claim) sid = history.state.claim;
   var L = (function () { try { var s = localStorage.getItem('pb_lang'); if (s === 'ru' || s === 'en') return s; } catch (e) {} return /^(ru|uk|be|kk)/i.test(navigator.language || 'ru') ? 'ru' : 'en'; })();
   function paint() {
     var d = I[L]; document.documentElement.lang = L;
     [].forEach.call(document.querySelectorAll('[data-t]'), function (el) { el.textContent = d[el.dataset.t]; });
-    document.getElementById('plan').textContent = d.plans[plan] || d.plan0;
+    document.getElementById('plan').textContent = R ? d.plans[R.plan] || d.plan0 : d.plan0;
     document.getElementById('lang').textContent = L === 'ru' ? 'EN' : 'RU';
-    document.title = d.h + ' · ' + d.brand;
+
     paintClaim();
   }
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function paintClaim() {
     var d = I[L], el = document.getElementById('claim');
+    var heading = R ? d.h : !sid ? d.missing : ERR ? d.failed : d.pending;
+    document.title = heading + ' · ' + d.brand;
+    document.querySelector('h1').textContent = heading;
+    document.querySelector('.lead').textContent = R ? d.lead : !sid ? d.missingText : ERR ? d.err : d.wait;
+    document.querySelector('.ok').hidden = document.querySelector('.steps').hidden = !R;
+    document.querySelector('[data-t="b1"]').hidden = !!R;
     if (!sid) { el.innerHTML = ''; return; }
     if (R) {
       el.innerHTML = '<div class="ready"><h3>' + esc(d.rh) + '</h3><p>' + esc(d.rp) + '</p><div class="row">' +
         '<a class="btn gold" target="_blank" rel="noopener" href="' + esc(R.adminUrl) + '">' + esc(d.ra) + '</a>' +
         '<a class="btn ghost" href="' + esc(R.hostUrl.replace('https://game.pabeloglazov.com/', '../')) + '">' + esc(d.rm) + '</a></div>' +
         '<div class="link">' + esc(d.rg) + ' <a target="_blank" rel="noopener" href="' + esc(R.playUrl) + '">' + esc(R.playUrl) + '</a></div>' +
-        '<div class="link">' + esc(d.mail) + esc(R.email) + '</div></div>';
+        '<div class="link">' + esc(R.mailSent === false ? d.mailFail : R.mailSent ? d.mail + R.email : d.inbox) + '</div></div>';
+      if (R.mailSent === false) {
+        var retry = document.createElement('button');
+        retry.className = 'btn ghost'; retry.disabled = busy;
+        retry.textContent = busy ? '…' : d.resend;
+        retry.onclick = function () { claim(0, true); };
+        el.appendChild(retry);
+      }
     } else if (ERR) {
-      el.innerHTML = '<div class="wait err">' + esc(d.err + ERR + d.errTail) + '</div><button class="btn ghost" id="retry" style="margin-bottom:18px">' + esc(d.retry) + '</button>';
+      el.innerHTML = '<button class="btn ghost" id="retry" style="margin-bottom:18px">' + esc(d.retry) + '</button>';
       document.getElementById('retry').onclick = claim;
-    } else el.innerHTML = '<div class="wait">' + esc(d.wait) + '</div>';
+    } else el.innerHTML = '';
   }
-  function claim(n) {
-    n = typeof n === 'number' ? n : 0; ERR = ''; paintClaim();
-    fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'pfClaim', args: [sid, L] }) })
+  function claim(n, resend) {
+    n = typeof n === 'number' ? n : 0; ERR = ''; busy = true; paintClaim();
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 60000);
+    fetch(API, { signal: controller.signal, method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'pfClaim', args: [sid, L, resend === true] }) })
       .then(function (r) { return r.text(); })
       .then(function (t) {
-        var j; try { j = JSON.parse(t); } catch (e) { if (n < 4) return setTimeout(function () { claim(n + 1); }, 2000); throw new Error('server'); }
+        var j; try { j = JSON.parse(t); } catch (e) { if (!resend && n < 4) return setTimeout(function () { claim(n + 1); }, 2000); throw new Error('server'); }
         if (!j.ok) {
           var m = String(j.error || '').replace(/^(Exception|Error):\s*/i, '');
-          if (/не завершена|not complete/i.test(m) && n < 5) return setTimeout(function () { claim(n + 1); }, 4000);
+          if (!resend && /не завершена|not complete/i.test(m) && n < 5) return setTimeout(function () { claim(n + 1); }, 4000);
           throw new Error(m);
         }
-        R = j.data; paintClaim();
+        var data = j.data;
+        if (!data || !data.adminUrl || !data.playUrl || !data.hostUrl || !data.email ||
+            !['event', 'pro'].includes(data.plan)) throw new Error('incomplete');
+        R = data; busy = false; paint();
       })
-      .catch(function (e) { if (!e.message && n < 3) return setTimeout(function () { claim(n + 1); }, 2000); ERR = e.message || 'network'; paintClaim(); });
+      .catch(function () { ERR = 'verification'; busy = false; paintClaim(); })
+      .finally(function () { clearTimeout(timer); });
   }
   document.getElementById('lang').onclick = function () { L = L === 'ru' ? 'en' : 'ru'; try { localStorage.setItem('pb_lang', L); } catch (e) {} paint(); };
   paint();

@@ -107,8 +107,6 @@ const KEY_CFG = 'pbs_cfg_v1', KEY_LIVE = 'pbs_live_v1' + (MIX ? '_mix' : ''), KE
 const blankM = () => ({ k: '', src: '', t0: 0, t1: 0, loop: 0 });
 const blankQ = () => ({ q: '', a: '', qm: blankM(), am: blankM() });
 const S5 = (arr) => arr.map(([q, a]) => Object.assign(blankQ(), { q, a }));
-/* пример: музыкальная «Своя игра» — 2 раунда × 4 категории × 5 вопросов */
-function YQ(q, a, id, t0, t1, a0, a1) { const u = 'https://youtu.be/' + id; return { q, a, qm: { k: 'audio', src: u, t0, t1 }, am: { k: 'audio', src: u, t0: a0, t1: a1 } }; }
 /* пример: музыкальная «Своя игра» — 2 раунда × 5 категорий × 5 вопросов */
 function YQ(q, a, id, t0, t1, a0, a1) { const u = 'https://youtu.be/' + id; return { q, a, qm: { k: 'audio', src: u, t0, t1 }, am: { k: 'audio', src: u, t0: a0, t1: a1 } }; }
 function sampleCfg() {
@@ -273,10 +271,11 @@ const STORE = {
   save() { CFG.updated = Date.now(); ls('set', KEY_CFG, CFG); clearTimeout(this.t); this.t = setTimeout(() => this.push(), 900); },
   push() {
     const k = wsKey(); if (!k || !NET.ok) return;
+    clearTimeout(this.t);
     const c = CFG, st = $('syncSt');
     if (st) st.textContent = 'Сохраняем…';
-    Promise.all([ref(`ws/${k}/sq/${c.id}`).set(c), ref(`ws/${k}/slist/${c.id}`).set({ title: c.title || 'Своя игра', couple: '', n: cellsOf(c), updated: c.updated })])
-      .then(() => { if (st) st.textContent = 'Сохранено в «Моих играх»'; }, () => { if (st) st.textContent = ''; });
+    return Promise.all([ref(`ws/${k}/sq/${c.id}`).set(c), ref(`ws/${k}/slist/${c.id}`).set({ title: c.title || 'Своя игра', couple: '', n: cellsOf(c), updated: c.updated })])
+      .then(() => { if (st) st.textContent = 'Сохранено в «Моих играх»'; return true; }, () => { if (st) st.textContent = 'Не удалось сохранить'; return false; });
   }
 };
 
@@ -913,7 +912,7 @@ function addRoundPick(btn) {
     b.querySelector('[data-own]').onclick = () => { closeModal(); btn._own = 1; btn.click(); };
     b.querySelectorAll('[data-mix]').forEach(x => x.onclick = () => {
       if (!wsKey()) { toast('Войдите, чтобы собрать игру-микс'); setTimeout(goLogin, 1200); return; }
-      STORE.push(); setTimeout(() => { location.href = '../mix/?from=svoya:' + encodeURIComponent(CFG.id) + '&pick=' + x.dataset.mix; }, 700);
+      window.PBFlow.toMix(x, () => CFG, () => STORE.push(), toast, 'svoya', x.dataset.mix);
     });
   });
 }
@@ -1258,7 +1257,7 @@ function viewPlay() {
   const app = $('app');
   if (!GID) {
     app.innerHTML = `<div class="pv"><div class="mid"><div style="opacity:.9">${MARK(40)}</div><h2>Своя игра</h2><p>Введите код игры с экрана</p><input class="pin" id="cIn" inputmode="numeric" maxlength="7" placeholder="000 000" style="font-size:28px;letter-spacing:.2em"><button class="pbtn" id="cGo">Войти</button><p class="note" id="cErr"></p></div></div>`;
-    const go = () => { const c = $('cIn').value.replace(/\D/g, ''); if (c.length !== 6) { $('cErr').textContent = 'Код — 6 цифр'; return; } netReady.then(ok => { if (!ok) { $('cErr').textContent = 'Нет связи'; return; } ref('codes/' + c).once('value').then(s => { const v = s.val(); if (!v || !v.g) { $('cErr').textContent = 'Игра с таким кодом не найдена'; return; } location.replace(v.k === 'svoya' ? BASE + '?view=play&g=' + v.g : v.k === 'mix' ? '../mix/?view=play&g=' + v.g : '../quiz/?view=play&g=' + v.g); }); }); };
+    const go = () => window.PBFlow.join($('cIn').value.replace(/\D/g, ''), $('cErr'), netReady, ref);
     $('cGo').onclick = go; $('cIn').onkeydown = e => { if (e.key === 'Enter') go(); };
     return;
   }

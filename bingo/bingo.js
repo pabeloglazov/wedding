@@ -171,11 +171,13 @@ function normCfg(c) {
 let CFG = normCfg(ls('get', KEY_CFG));
 let syncT = null;
 const wsKey = () => ACC.info && /^[0-9a-f]{64}$/.test(ACC.info.ws || '') ? ACC.info.ws : '';
-const saveCfg = () => {
+const saveCfg = (immediate = false) => {
   ls('set', KEY_CFG, CFG);
   const k = wsKey(); if (!k || !NET.ok || CFG.isDemo) return;
   clearTimeout(syncT);
-  syncT = setTimeout(() => { const c = JSON.parse(JSON.stringify(CFG)), u = Date.now(); Promise.all([ref(`ws/${k}/bq/${c.id}`).set(c), ref(`ws/${k}/blist/${c.id}`).set({ title: c.title || 'Человеческое бинго', couple: c.couple || '', n: c.traits.length, updated: u })]).catch(() => {}); }, 800);
+  const write = () => { const c = JSON.parse(JSON.stringify(CFG)), u = Date.now(); return Promise.all([ref(`ws/${k}/bq/${c.id}`).set(c), ref(`ws/${k}/blist/${c.id}`).set({ title: c.title || 'Человеческое бинго', couple: c.couple || '', n: c.traits.length, updated: u })]).then(() => true, () => false); };
+  if (immediate === true) return write();
+  syncT = setTimeout(write, 800);
 };
 function goodTraits(c) { const seen = new Set(), out = []; c.traits.forEach(x => { const t = x.t.replace(/\s+/g, ' ').trim(); if (t && !seen.has(norm(t))) { seen.add(norm(t)); out.push(t); } }); return out; }
 
@@ -715,15 +717,12 @@ function viewPlayNet() {
     if (!ok) { PHMSG = 'Не получилось подключиться. Проверьте интернет и обновите страницу.'; box.dataset.k = ''; draw(); return; }
     const me = cl.pid = NET.uid;
     NET.subs.push(() => draw());
-    const enterCode = (code, err) => {
-      if (code.length !== 6) { if (err) err.textContent = 'Код состоит из 6 цифр'; return; }
-      ref('codes/' + code).once('value').then(s => { const v = s.val(); if (!v || !v.g) { if (err) err.textContent = 'Игра с таким кодом не найдена'; return; } location.replace(v.k === 'bingo' ? BASE + '?view=play&g=' + v.g : '../quiz/?view=play&g=' + v.g); })
-        .catch(() => { if (err) err.textContent = 'Нет связи, попробуйте ещё раз'; });
-    };
+    const enterCode = (code, err) => window.PBFlow.join(code, err, netReady, ref);
     if (!GID) {
       const c = (P.get('c') || '').replace(/\D/g, '');
-      if (c.length === 6) { enterCode(c, null); setTimeout(() => { cl.codeEntry = true; cl.enterCode = enterCode; box.dataset.k = ''; draw(); }, 4000); return; }
+
       cl.codeEntry = true; cl.enterCode = enterCode; box.dataset.k = ''; draw();
+      if (c.length === 6) { enterCode(c, $('pErr')); return; }
       setTimeout(() => { const i = $('pCode'); if (i) i.focus(); }, 300);
       return;
     }
@@ -798,7 +797,7 @@ function renderEditor() {
   $('bLib').onclick = openLib;
   $('bReset').onclick = () => { if (!confirmTwice($('bReset'), 'Заменить список?')) return; CFG.traits = LIB.slice(0, 20).map(t => ({ id: uid(6), t })); saveCfg(); paintTraits(); };
   $('bStart').onclick = start;
-  $('bMix').onclick = () => { if (!wsKey()) { toast('Войдите, чтобы собрать игру-микс из нескольких игр'); setTimeout(goLogin, 1200); return; } saveCfg(); setTimeout(() => { location.href = '../mix/?from=bingo:' + encodeURIComponent(CFG.id); }, 600); };
+  $('bMix').onclick = () => { if (!wsKey()) { toast('Войдите, чтобы собрать игру-микс из нескольких игр'); setTimeout(goLogin, 1200); return; } window.PBFlow.toMix($('bMix'), () => CFG, () => saveCfg(true), toast, 'bingo'); };
   paintTraits();
 }
 function confirmTwice(btn, label) { if (btn.dataset.sure) return true; const old = btn.textContent; btn.dataset.sure = 1; btn.textContent = label; setTimeout(() => { if (btn) { delete btn.dataset.sure; btn.textContent = old; } }, 3000); return false; }

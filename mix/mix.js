@@ -313,7 +313,8 @@ function viewPlay() {
   const app = $('app');
   if (!GID) {
     app.innerHTML = `<div class="pv"><div class="mid"><h2>Введите код</h2><p>Код на экране</p><input class="pin" id="cIn" inputmode="numeric" maxlength="7" placeholder="000 000" style="font-size:28px;letter-spacing:.2em"><button class="pbtn" id="cGo">Войти</button><p id="cErr"></p></div></div>`;
-    $('cGo').onclick = () => { const c = $('cIn').value.replace(/\D/g, ''); if (c.length !== 6) return; netReady.then(() => ref('codes/' + c).once('value').then(s => { const v = s.val(); if (!v) { $('cErr').textContent = 'Код не найден'; return; } location.replace(v.k === 'mix' ? BASE + '?view=play&g=' + v.g : '../q/?c=' + c); })); };
+    const go = () => window.PBFlow.join($('cIn').value.replace(/\D/g, ''), $('cErr'), netReady, ref);
+    $('cGo').onclick = go; $('cIn').onkeydown = e => { if (e.key === 'Enter') go(); };
     return;
   }
   app.innerHTML = '<div class="pv"><div class="mid"><div class="spin"></div><p>Подключаемся…</p></div></div>';

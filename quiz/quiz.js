@@ -598,21 +598,42 @@ const STORE = {
     const k = wsKey();
     if (!k || !NET.ok || CFG.isDemo) return;
     clearTimeout(this.timer); this.synced = 'saving'; paintSync();
-    this.timer = setTimeout(() => {
-      const c = JSON.parse(JSON.stringify(CFG));
-      Promise.all([ref(`ws/${k}/${WSQ}/${c.id}`).set(c), ref(`ws/${k}/${WSL}/${c.id}`).set({ title: c.title || GNAME, couple: c.couple || '', n: GAME === 'fact' ? c.facts.length : c.qs.length, updated: c.updated })])
-        .then(() => { this.synced = 'ok'; paintSync(); }, () => { this.synced = 'err'; paintSync(); });
-    }, 1000);
+    this.timer = setTimeout(() => this.write(k), 1000);
   },
-  upImg(id) {
-    const k = wsKey(); if (!k || !NET.ok || !id || id.slice(0, 2) === 'u:') return;
-    const d = IMG.get(id); if (!d) return;
-    const done = ls('get', 'pbq_up_' + k.slice(0, 8)) || {};
-    if (done[id]) return;
-    ref(`ws/${k}/img/${id}`).set(d).then(() => { done[id] = 1; ls('set', 'pbq_up_' + k.slice(0, 8), done); });
+  async write(k) {
+    const c = JSON.parse(JSON.stringify(CFG));
+    try {
+      await Promise.all([ref(`ws/${k}/${WSQ}/${c.id}`).set(c), ref(`ws/${k}/${WSL}/${c.id}`).set({ title: c.title || GNAME, couple: c.couple || '', n: GAME === 'fact' ? c.facts.length : c.qs.length, updated: c.updated })]);
+      if (CFG.id === c.id && CFG.updated === c.updated) { this.synced = 'ok'; paintSync(); }
+      return true;
+    } catch (_) {
+      if (CFG.id === c.id) { this.synced = 'err'; paintSync(); }
+      return false;
+    }
+  },
+  async upImg(id) {
+    if (!id || id.slice(0, 2) === 'u:') return true;
+    const k = wsKey(); if (!k || !NET.ok) return false;
+    const key = 'pbq_up_' + k.slice(0, 8);
+    if ((ls('get', key) || {})[id]) return true;
+    const d = IMG.get(id); if (!d) return false;
+    try {
+      await ref(`ws/${k}/img/${id}`).set(d);
+      const done = ls('get', key) || {};
+      done[id] = 1; ls('set', key, done);
+      return true;
+    } catch (_) { return false; }
   },
   imgsOf(c) { const s = new Set(); if (c.photo) s.add(c.photo); (c.facts || []).forEach(f => { if (f.img) s.add(f.img); }); c.qs.forEach(q => { if (q.img) s.add(q.img); if (q.aimg) s.add(q.aimg); (q.opts || []).forEach(o => { if (o.img) s.add(o.img); }); }); return [...s]; },
-  pushAll() { this.save(); this.imgsOf(CFG).forEach(id => this.upImg(id)); },
+  async pushAll() {
+    this.save();
+    clearTimeout(this.timer);
+    const k = wsKey();
+    if (!k || !NET.ok || CFG.isDemo) return false;
+    const results = await Promise.all([this.write(k), ...this.imgsOf(CFG).map(id => this.upImg(id))]);
+    if (!results.every(Boolean)) { this.synced = 'err'; paintSync(); return false; }
+    return true;
+  },
   list() { const k = wsKey(); if (!k || !NET.ok) return Promise.resolve([]); return ref(`ws/${k}/${WSL}`).once('value').then(s => { const v = s.val() || {}; return Object.keys(v).map(id => Object.assign({ id }, v[id])).sort((a, b) => (b.updated || 0) - (a.updated || 0)); }); },
   open(id) {
     const k = wsKey();
@@ -1845,12 +1866,8 @@ function viewPlayNet() {
     NET.subs.push(() => { box.dataset.k = ''; draw(); });
     if (!GID) {
       cl.codeEntry = true; cl.cur = () => null;
-      cl.enterCode = (code, err) => {
-        if (code.length !== 6) { if (err) err.textContent = 'Код состоит из 6 цифр'; return; }
-        ref('codes/' + code).once('value').then(s => { const v = s.val(); if (!v || !v.g) { if (err) err.textContent = 'Игра с таким кодом не найдена'; return; } location.replace(v.k === 'bingo' ? '../bingo/?view=play&g=' + v.g : v.k === 'svoya' ? '../svoya/?view=play&g=' + v.g : v.k === 'mix' ? '../mix/?view=play&g=' + v.g : BASE + '?view=play&g=' + v.g); })
-          .catch(() => { if (err) err.textContent = 'Нет связи, попробуйте ещё раз'; });
-      };
-      draw(); const pc = (P.get('c') || '').replace(/\D/g, ''); if (pc.length === 6) cl.enterCode(pc, null); else setTimeout(() => { const i = $('pCode'); if (i) i.focus(); }, 300);
+      cl.enterCode = (code, err) => window.PBFlow.join(code, err, netReady, ref);
+      draw(); const pc = (P.get('c') || '').replace(/\D/g, ''); if (pc.length === 6) cl.enterCode(pc, $('pErr')); else setTimeout(() => { const i = $('pCode'); if (i) i.focus(); }, 300);
       return;
     }
     gref(GID, 'meta').once('value').then(x => { if (!x.exists()) { gone = true; PHMSG = 'Игра не найдена или уже завершена.<br>Отсканируйте QR-код на экране ещё раз или введите код игры.'; box.dataset.k = ''; draw(); } });
@@ -2207,7 +2224,7 @@ function renderEditor() {
   if ($('bImport')) $('bImport').onclick = openImport;
   if ($('addFact')) $('addFact').onclick = () => { CFG.facts.push(normFact({})); CFG.sampleF = 0; STORE.save(); paintFacts(); sum(); const c = $('qList').lastElementChild; if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.querySelector('.fname').focus({ preventScroll: true }); } };
   $('bStart').onclick = start;
-  $('bMix').onclick = () => { if (!wsKey()) { toast('Войдите, чтобы собрать игру-микс из нескольких игр'); setTimeout(goLogin, 1200); return; } STORE.pushAll(); setTimeout(() => { location.href = '../mix/?from=' + GAME + ':' + encodeURIComponent(CFG.id); }, 600); };
+  $('bMix').onclick = () => { if (!wsKey()) { toast('Войдите, чтобы собрать игру-микс из нескольких игр'); setTimeout(goLogin, 1200); return; } window.PBFlow.toMix($('bMix'), () => CFG, () => STORE.pushAll(), toast, GAME); };
 }
 function addQ(type) {
   const [g, b] = coupleNames(CFG.couple);
@@ -2643,7 +2660,7 @@ function renderLive() {
   else if (G.phase === 'lobby') cur = `<div class="k">Лобби</div><div class="q">Гости сканируют QR или вводят код ${G.code ? '<b style="color:var(--gold)">' + fmtCode(G.code) + '</b>' : ''} на ${esc(SHORT)}</div><div class="muted" style="font-size:13px">${G.qs.length} ${plural(G.qs.length, 'вопрос', 'вопроса', 'вопросов')} готово. ${canIntro ? 'Можно представить участников перед стартом.' : 'Нажмите «Начать игру», когда все войдут.'}</div>`;
   else if (G.phase === 'intro') { const E = entities(G); cur = `<div class="k">Знакомство · ${G.ii + 1} из ${E.length}</div><div class="q">${esc((E[G.ii] || {}).name || '')}</div>`; }
   else if (G.phase === 'final') cur = `<div class="k">Финал</div><div class="q">Победители на экране. Спасибо за игру!</div>` + '<div class="links" style="margin-top:6px">' + (!can('keepsake') ? '<button class="btn ghost sm" id="bResL">💌 Итоги для пары ' + lockTag('keepsake') + '</button>' : G.res ? '<button class="btn gold sm" id="bRes">💌 Итоги для пары</button>' : G.net ? '<span class="muted" style="font-size:13px">Готовим итоги для пары…</span>' : '') +
-      '<button class="btn ghost sm" id="bXls">⬇ Excel ' + lockTag('excel') + '</button></div>';
+      '<button class="btn ghost sm" id="bXls">⬇ CSV для Excel ' + lockTag('excel') + '</button></div>';
   else if (q) {
     const okT = q.type === 'open' ? '✓ ' + esc(q.ans || '') : q.type === 'number' ? `✓ ${numTxt(q.num, hasRng(q) ? q.num2 : null)} ${esc(q.unit || '')}` : q.type === 'couple' ? '💍 ответ даст пара' : '✓ ' + q.ok.map(i => L[i] + ' — ' + esc(q.opts[i].t || 'фото')).join(', ');
     if (q.fact) cur = `<div class="k">Факт ${G.qi + 1} из ${G.qs.length}</div><div class="q">${esc(q.text)}</div><div class="a">✓ ${esc((q.opts[q.ok[0]] || {}).t || '')}</div>`;
@@ -2782,7 +2799,14 @@ function bootHost() {
         if (wsKey() && ok && OPEN && OPEN !== CFG.id) { STORE.open(OPEN).then(c => { CFG = c; ls('set', KEY_CFG, CFG); renderEditor(); window.scrollTo(0, 0); STORE.synced = 'ok'; paintSync(); }, () => toast('Не получилось открыть игру')); }
         else if (wsKey() && ok) {
           const pushed = ls('get', 'pbq_pushed') || {};
-          if (!pushed[CFG.id]) { STORE.pushAll(); pushed[CFG.id] = 1; ls('set', 'pbq_pushed', pushed); } else { STORE.synced = 'ok'; paintSync(); }
+          if (!pushed[CFG.id]) {
+            const id = CFG.id;
+            STORE.pushAll().then(saved => {
+              if (!saved) return;
+              const done = ls('get', 'pbq_pushed') || {};
+              done[id] = 1; ls('set', 'pbq_pushed', done);
+            });
+          } else { STORE.synced = 'ok'; paintSync(); }
         }
       });
     });
@@ -2803,9 +2827,6 @@ function boot() {
   if (VIEW === 'result') return viewResult();
   bootHost();
 }
-boot();
-})();
-
 /* Выгрузка результатов в Excel (CSV с BOM) — тариф «Продвинутый» и выше */
 function exportXls() {
   if (!G) return;
@@ -2815,10 +2836,24 @@ function exportXls() {
   G.qs.forEach((q, i) => {
     if (i > G.qi) return;
     const A = G.ans[i] || {}, ids = Object.keys(A), ok = okSet(G, i);
-    const good = q.type === 'number' ? ids.filter(id => numErr(q, +A[id].v) === 0).length : ids.filter(id => ok.indexOf(A[id].o) >= 0).length;
-    rows.push([q.text || 'Вопрос ' + (i + 1), q.type === 'number' ? numTxt(q.num, hasRng(q) ? q.num2 : null) + ' ' + (q.unit || '') : ok.map(k => (q.opts[k] || {}).t || '').join(', '), ids.length, good]);
+    const manual = q.type === 'open', numeric = q.type === 'number';
+    const awards = (G.aw && G.aw['q' + i]) || {};
+    const good = manual ? Object.keys(G.players).filter(id => awards[id]).length :
+      ids.filter(id => numeric ? numErr(q, +A[id].v) === 0 : ok.includes(A[id].o)).length;
+    const answer = manual ? q.ans || 'Решение ведущего' : numeric ?
+      (numTxt(q.num, hasRng(q) ? q.num2 : null) + ' ' + (q.unit || '')).trim() :
+      ok.map(k => (q.opts[k] || {}).t || 'Вариант ' + (k + 1)).join(', ');
+    rows.push([q.text || 'Вопрос ' + (i + 1), answer, manual ? '' : ids.length, good]);
   });
-  const csv = '\ufeff' + rows.map(r => r.map(v => { v = v == null ? '' : String(v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(';')).join('\r\n');
+  const cell = v => {
+    const text = String(v == null ? '' : v);
+    const safe = typeof v === 'string' && /^\s*[=+@-]/.test(text) ? "'" + text : text;
+    return /[";\r\n]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe;
+  };
+  const csv = '\ufeff' + rows.map(r => r.map(cell).join(';')).join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   a.download = ((G.couple || G.title || 'квиз') + ' — итоги.csv').replace(/[\\/:*?"<>|]/g, ''); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
+
+boot();
+})();
