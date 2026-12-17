@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Квиз о паре · Beloglazov Event</title>
-<meta name="description" content="Интерактивный квиз о паре для свадьбы: вопросы на экране, ответы с телефонов по коду, команды и столы, «угадай ответ пары» и итоги на память.">
+<title>Квиз · Beloglazov Event</title>
+<meta name="description" content="Интерактивный квиз для свадьбы, юбилея и любого праздника: вопросы на экране, ответы с телефонов по коду, команды и столы, «угадай ответ пары» и итоги на память.">
 <meta name="theme-color" content="#131312">
 <meta property="og:title" content="Секретная миссия · Secret Mission">
 <meta property="og:description" content="Игра, которая знакомит гостей на свадьбе">
@@ -440,20 +440,20 @@ h1 em,.hero h1 em{font-style:normal!important;color:var(--muted)!important}
 <script>
 (function () {
   var I = {
-    ru: { brandSub: 'игры для праздников', all: '← Все игры', kicker: 'Квиз для свадьбы и праздника', title: 'Квиз о паре',
-      lead: 'Как хорошо гости знают жениха и невесту? Вопросы с фото — на большом экране, ответы — со своих телефонов по коду. Живая таблица, команды и столы, а в финале — пьедестал и итоги на память.',
+    ru: { brandSub: 'игры для праздников', all: '← Все игры', kicker: 'Квиз для свадьбы, юбилея и любого праздника', title: 'Квиз',
+      lead: 'Как хорошо гости знают пару, юбиляра или именинника? Вопросы с фото — на большом экране, ответы — со своих телефонов по коду. Живая таблица, команды и столы, а в финале — пьедестал и итоги на память.',
       f1: '👥 любое число гостей', f2: '⏱ 30–60 минут', f3: '📱 без приложений', f4: '🔢 вход по коду или QR',
       make: 'Собрать квиз', play: 'Я гость — ввести код', demo: 'Демо',
       mName: 'Оля', mPts: 'очков', mK: 'Вопрос 3 из 8', mQ: 'Где Максим сделал предложение?', mA: 'На берегу океана', mB: 'В горах', mC: 'Дома за ужином', mD: 'На крыше', mNote: 'Ответ принят · можно изменить',
       howK: 'Как это работает', howH: 'Четыре шага до квиза',
-      s1h: 'Соберите вопросы', s1p: 'За 5 минут в редакторе — или отправьте паре анкету, и квиз соберётся из их ответов.',
+      s1h: 'Соберите вопросы', s1p: 'За 5 минут в редакторе — а на свадьбу можно отправить паре анкету, и квиз соберётся из их ответов.',
       s2h: 'Гости входят', s2p: 'QR на экране или код на game.pabeloglazov.com/q. Без регистрации и приложений.',
       s3h: 'Отвечают на время', s3p: 'Очки за правильность и скорость, серии верных ответов, двойные очки за финальный вопрос.',
-      s4h: 'Финал и итоги', s4p: 'Пьедестал 3 → 2 → 1 с музыкой, номинации и страница итогов для пары.',
+      s4h: 'Финал и итоги', s4p: 'Пьедестал 3 → 2 → 1 с музыкой, номинации и страница итогов на память.',
       typesK: 'Вопросы на любой вкус', typesH: 'Четыре типа вопросов',
       see: 'Смотреть пример →', exAns: 'ответили', exQ: 'Вопрос', exOf: 'из', exRight: 'угадали',
       t1h: 'Обычный', t1p: 'До четырёх вариантов, правильных может быть несколько. Картинка к вопросу — по желанию.',
-      t2h: 'Угадай ответ пары', t2p: 'Гости угадывают, что ответят жених и невеста. Пара отвечает со своих телефонов прямо в игре.',
+      t2h: 'Угадай ответ пары', t2p: 'Для свадьбы: гости угадывают, что ответят жених и невеста. Пара отвечает со своих телефонов прямо в игре.',
       t3h: 'Ответ числом', t3p: '«Сколько месяцев они встречались?» — чем ближе ответ, тем больше очков.',
       t4h: 'Фото-вопрос', t4p: '«Кто на фото?» — фото можно размыть, оно проясняется по таймеру, а с правильным ответом открывается фото-ответ.',
       scrK: 'На большом экране', scrH: 'Весь зал видит игру',
@@ -463,9 +463,9 @@ h1 em,.hero h1 em{font-style:normal!important;color:var(--muted)!important}
       b3h: 'Пьедестал и номинации', b3p: 'Третье место, второе, первое — с музыкой. «Самый быстрый», «Лучше всех знает невесту» и другие.',
       hostK: 'Для ведущего', hostH: 'Всё под ваш формат',
       h1h: 'Команды и столы', h1p: 'Каждый сам за себя, командами с одного телефона или по столам. Команды можно представить залу по очереди.',
-      h2h: 'Анкета для пары', h2p: 'Отправьте паре ссылку — они ответят о себе, а вопросы для квиза соберутся сами.',
-      h3h: 'Ваш стиль', h3p: 'Основной цвет, фото пары на заставке, Wi-Fi для гостей — экран выглядит как часть праздника.',
-      h4h: 'Итоги на память', h4p: 'После игры пара получает страницу с победителями и статистикой по каждому вопросу.',
+      h2h: 'Анкета для пары', h2p: 'Для свадьбы: отправьте паре ссылку — они ответят о себе, а вопросы для квиза соберутся сами.',
+      h3h: 'Ваш стиль', h3p: 'Основной цвет, фото на заставке, Wi-Fi для гостей — экран выглядит как часть праздника.',
+      h4h: 'Итоги на память', h4p: 'После игры герои вечера получают страницу с победителями и статистикой по каждому вопросу.',
       faqK: 'Вопросы', faqH: 'Частые вопросы',
       faq: [['Нужно ли гостям что-то устанавливать?', 'Нет. Гости сканируют QR или открывают game.pabeloglazov.com/q и вводят код — всё работает в браузере телефона.'],
         ['Что если в зале слабый интернет?', 'Квиз быстрый и лёгкий: ответы сохраняются, даже если связь моргнула, а время ответа считается честно. Можно вывести на экран QR-код Wi-Fi зала.'],
@@ -475,20 +475,20 @@ h1 em,.hero h1 em{font-style:normal!important;color:var(--muted)!important}
       pr1: 'Базовый · <b>от $9.99</b>', pr2: 'Продвинутый · <b>от $24.99</b>', pr3: 'Бизнес · <b>от $69.99</b>',
       finTry: 'Попробовать бесплатно', finPlans: 'Все тарифы', finHost: 'Позвать ведущего',
       foot: '© Павел Белоглазов · ведущий и автор игр' },
-    en: { brandSub: 'games for celebrations', all: '← All games', kicker: 'A quiz for weddings and parties', title: 'Couple Quiz',
-      lead: 'How well do the guests know the bride and groom? Photo questions on the big screen, answers from their own phones by code. A live leaderboard, teams and tables, a podium finale and a keepsake results page.',
+    en: { brandSub: 'games for celebrations', all: '← All games', kicker: 'A quiz for weddings, birthdays and any party', title: 'Quiz',
+      lead: 'How well do the guests know the couple or the guest of honor? Photo questions on the big screen, answers from their own phones by code. A live leaderboard, teams and tables, a podium finale and a keepsake results page.',
       f1: '👥 any number of guests', f2: '⏱ 30–60 min', f3: '📱 no apps', f4: '🔢 join by code or QR',
       make: 'Build a quiz', play: 'I’m a guest — enter code', demo: 'Demo',
       mName: 'Olya', mPts: 'pts', mK: 'Question 3 of 8', mQ: 'Where did Max propose?', mA: 'On the beach', mB: 'In the mountains', mC: 'At home, over dinner', mD: 'On a rooftop', mNote: 'Answer saved · you can change it',
       howK: 'How it works', howH: 'Four steps to a quiz',
-      s1h: 'Add questions', s1p: 'Five minutes in the editor — or send the couple a questionnaire and the quiz builds itself from their answers.',
+      s1h: 'Add questions', s1p: 'Five minutes in the editor — or, for a wedding, send the couple a questionnaire and the quiz builds itself from their answers.',
       s2h: 'Guests join', s2p: 'A QR on screen or a code at game.pabeloglazov.com/q. No sign-up, no apps.',
       s3h: 'They race the clock', s3p: 'Points for accuracy and speed, streak bonuses, double points on the final question.',
-      s4h: 'Finale and results', s4p: 'A 3 → 2 → 1 podium with music, awards and a results page for the couple.',
+      s4h: 'Finale and results', s4p: 'A 3 → 2 → 1 podium with music, awards and a keepsake results page.',
       typesK: 'Questions for every taste', typesH: 'Four question types',
       see: 'See an example →', exAns: 'answered', exQ: 'Question', exOf: 'of', exRight: 'got it right',
       t1h: 'Classic', t1p: 'Up to four options, one or several correct. Add a picture if you like.',
-      t2h: 'Guess the couple', t2p: 'Guests guess what the bride and groom will answer. The couple answers from their phones during the game.',
+      t2h: 'Guess the couple', t2p: 'For weddings: guests guess what the bride and groom will answer. The couple answers from their phones during the game.',
       t3h: 'Number answer', t3p: '“How many months did they date?” — the closer, the more points.',
       t4h: 'Photo question', t4p: '“Who’s in the picture?” — the photo can start blurred and sharpen with the timer, and an answer photo opens with the right answer.',
       scrK: 'On the big screen', scrH: 'The whole room sees the game',
@@ -498,9 +498,9 @@ h1 em,.hero h1 em{font-style:normal!important;color:var(--muted)!important}
       b3h: 'Podium and awards', b3p: 'Third, second, first — with music. “Fastest”, “Knows the bride best” and more.',
       hostK: 'For hosts', hostH: 'Made for your format',
       h1h: 'Teams and tables', h1p: 'Everyone for themselves, teams on one phone, or table vs table. Introduce the teams one by one.',
-      h2h: 'Couple questionnaire', h2p: 'Send the couple a link — they answer about themselves and the questions build themselves.',
-      h3h: 'Your style', h3p: 'Main color, couple photo on the welcome screen, guest Wi-Fi — the screen feels like part of the party.',
-      h4h: 'Keepsake results', h4p: 'After the game the couple gets a page with the winners and stats for every question.',
+      h2h: 'Couple questionnaire', h2p: 'For weddings: send the couple a link — they answer about themselves and the questions build themselves.',
+      h3h: 'Your style', h3p: 'Main color, a photo on the welcome screen, guest Wi-Fi — the screen feels like part of the party.',
+      h4h: 'Keepsake results', h4p: 'After the game the guests of honor get a page with the winners and stats for every question.',
       faqK: 'Questions', faqH: 'FAQ',
       faq: [['Do guests need to install anything?', 'No. Guests scan the QR or open game.pabeloglazov.com/q and enter the code — it all runs in the phone browser.'],
         ['What if the Wi-Fi is weak?', 'The quiz is light and fast: answers are kept even if the connection blinks, and answer time is counted fairly. You can also show the venue Wi-Fi QR on screen.'],
@@ -519,7 +519,7 @@ h1 em,.hero h1 em{font-style:normal!important;color:var(--muted)!important}
     [].forEach.call(document.querySelectorAll('[data-h]'), function (el) { el.innerHTML = d[el.dataset.h]; });
     document.getElementById('faq').innerHTML = d.faq.map(function (x, i) { return '<details><summary>' + esc(x[0]) + '</summary><p>' + esc(x[1]) + '</p></details>'; }).join('');
     document.getElementById('lang').textContent = L === 'ru' ? 'EN' : 'RU';
-    document.title = (L === 'ru' ? 'Квиз о паре' : 'Couple Quiz') + ' · Beloglazov Event';
+    document.title = (L === 'ru' ? 'Квиз' : 'Quiz') + ' · Beloglazov Event';
   }
 
   /* ===== примеры (живые сцены по типам вопросов) ===== */

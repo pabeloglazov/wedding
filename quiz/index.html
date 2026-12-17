@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Квиз о паре · Белоглазов</title>
+<title>Квиз · Белоглазов</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#131312">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
@@ -80,6 +80,7 @@ body.solo-screen.idle,body.solo-screen.idle *{cursor:none}
 textarea.inp{resize:vertical;min-height:52px;line-height:1.4}
 select.inp{appearance:none;-webkit-appearance:none}
 .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#modes{grid-template-columns:repeat(2,1fr)}
 .mode{background:var(--bg2);border:1.5px solid var(--line);border-radius:16px;padding:14px;text-align:left;color:var(--text);transition:border-color .2s,background .2s}
 .mode b{display:block;color:var(--ink);font-size:15px;margin:4px 0 2px}
 .mode span{font-size:12px;color:var(--muted);line-height:1.35;display:block}
@@ -558,7 +559,7 @@ body.solo-play #ph>.pv{flex:1}
   .top .in{padding:0 14px}
   .brand small{display:none}
   .row2,.tgrid{grid-template-columns:1fr}
-  .modes{grid-template-columns:1fr}
+  .modes,#modes{grid-template-columns:1fr}
   .mode{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
   .mode i{grid-row:span 2;margin-bottom:0}
   .mode b{margin:0}
@@ -890,6 +891,6 @@ body.solo-play.th-tg .pbtn.acc{background:#ff7a1a;color:#fff}
 <div id="app"></div>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
-<script src="quiz.js?v=72"></script>
+<script src="quiz.js?v=73"></script>
 </body>
 </html>

@@ -35,6 +35,7 @@ const numErr = (q, v) => { const lo = +q.num, hi = hasRng(q) ? +q.num2 : lo; ret
 
 const ICS = {
   ring: '<circle cx="12" cy="15" r="6"/><path d="m9 5 3-3 3 3-3 3z"/>',
+  cake: '<path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7"/><path d="M5 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 5 0"/><path d="M12 12V8"/><path d="M12 3.5c.9 1 .9 2.2 0 3-.9-.8-.9-2 0-3z"/>',
   beer: '<path d="M6 8h10v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M16 11h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2"/><path d="M6 8a3 3 0 0 1 3-4 3 3 0 0 1 5 0 2.5 2.5 0 0 1 2 4"/>',
   office: '<path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11"/><path d="M8 8h3M8 12h3M8 16h3M3 21h18"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
@@ -50,6 +51,7 @@ const ICS = {
 const ico = (k, w) => `<svg width="${w || 22}" height="${w || 22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICS[k] || ''}</svg>`;
 const MODES = {
   wedding: { ic: 'ring', t: 'Свадьба', d: 'Быстрые вопросы, очки за скорость', s: { time: 20, speed: true, every: 3, change: false } },
+  bday: { ic: 'cake', t: 'Юбилей и день рождения', d: 'Вопросы о герое вечера, очки за скорость', s: { time: 20, speed: true, every: 3, change: false } },
   pub: { ic: 'beer', t: 'Паб-квиз', d: 'Больше времени, ответ можно поменять', s: { time: 45, speed: false, every: 5, change: true } },
   corp: { ic: 'office', t: 'Корпоратив', d: 'Лидеры каждые 2 вопроса', s: { time: 30, speed: true, every: 2, change: false } }
 };
@@ -374,8 +376,8 @@ const TIER = { demo: { n: 'Бесплатный', r: 0, max: DEMO_MAX }, basic: 
 const capTxt = n => n >= 10000 ? 'без ограничений' : 'до ' + n;
 const FEAT = {
   teams: ['basic', 'Игра командами'], tables: ['basic', 'Игра по столам'], couple: ['basic', 'Вопросы «Угадай ответ пары»'],
-  color: ['pro', 'Свой основной цвет'], photo: ['pro', 'Фото пары на заставке'], form: ['pro', 'Анкета для пары'],
-  keepsake: ['pro', 'Итоги на память для пары'], excel: ['pro', 'Выгрузка результатов в Excel']
+  color: ['pro', 'Свой основной цвет'], photo: ['pro', 'Фото на заставке'], form: ['pro', 'Анкета для пары'],
+  keepsake: ['pro', 'Итоги на память'], excel: ['pro', 'Выгрузка результатов в Excel']
 };
 const myTier = () => unlocked() ? (TIER[ACC.info.tier] ? ACC.info.tier : 'pro') : 'demo';
 const can = f => (GAME === 'fact' && f === 'form') || TIER[myTier()].r >= TIER[FEAT[f][0]].r;
@@ -531,7 +533,7 @@ function normQ(q) {
 }
 function defaultCfg(blank) {
   const couple = 'Максим и Алина';
-  return { id: uid(10), title: GAME === 'fact' ? 'Интересный факт' : blank ? 'Новый квиз' : 'Квиз о паре', couple, mode: 'wedding', facts: GAME === 'fact' && !blank ? sampleFacts() : [], sampleF: GAME === 'fact' && !blank ? 1 : 0,
+  return { id: uid(10), title: GAME === 'fact' ? 'Интересный факт' : blank ? 'Новый квиз' : 'Квиз', couple, mode: 'wedding', facts: GAME === 'fact' && !blank ? sampleFacts() : [], sampleF: GAME === 'fact' && !blank ? 1 : 0,
     s: Object.assign({}, MODES.wedding.s, { play: 'solo', tables: 10, lastX2: true, sound: true }, GAME === 'fact' ? { show: 'stage' } : {}), bots: false,
     accent: '#f2efe9', photo: '', wifi: { ssid: '', pass: '' }, form: '',
     qs: blank ? [normQ({ opts: [O(), O(), O(), O()] })] : sampleQs(couple), updated: Date.now() };
@@ -1328,7 +1330,7 @@ function saveResults() {
     const c = g.cpl[i] || {};
     return { type: q.type, text: q.text || 'Вопрос с фото', opts: q.opts.map(o => o.t || 'фото'), cnt, tot, ok: okSet(g, i), cpl: q.type === 'couple' ? { groom: c.groom == null ? -1 : c.groom, bride: c.bride == null ? -1 : c.bride } : null };
   }).filter(Boolean);
-  const data = { v: 1, host: NET.uid, t: TS(), title: g.title || '', couple: g.couple || '', accent: g.accent || '', n: Object.keys(g.players).length, play: g.s.play,
+  const data = { v: 1, host: NET.uid, t: TS(), title: g.title || '', couple: g.couple || '', mode: g.mode || 'wedding', accent: g.accent || '', n: Object.keys(g.players).length, play: g.s.play,
     winners: ranked(g).slice(0, 3).map(p => ({ name: p.name, score: p.score })), tables: g.s.play === 'tables' ? tableRank(g).slice(0, 3).map(t => ({ name: t.name, score: t.score, n: t.n })) : [],
     noms: nominations(g), qs, photo: '' };
   const done = () => ref('res/' + rid).set(data).then(() => { if (G && G.id === g.id) { G.res = rid; publish(); } }).catch(e => console.warn('res', e));
@@ -2122,8 +2124,8 @@ function viewResult() {
       document.title = 'Итоги квиза · ' + (r.couple || '');
       const w = r.winners || [], pod = [w[1], w[0], w[2]], medal = ['🥈', '🥇', '🥉'], cls = ['', 'p1', ''];
       const date = r.t ? new Date(r.t).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-      let h = `<div class="lt rs"><div class="pbrand">${BRAND()}</div><div class="hero">${r.photo ? `<div class="cp" style="background-image:url(${r.photo})"></div>` : ''}<div><div class="k">${esc(r.title || 'Квиз о паре')} · ${esc(date)}</div><h1>${esc(r.couple || 'Итоги квиза')}</h1><p style="margin:0">Играли ${r.n} ${plural(r.n, r.play === 'teams' ? 'команда' : 'гость', r.play === 'teams' ? 'команды' : 'гостя', r.play === 'teams' ? 'команд' : 'гостей')}</p></div></div>`;
-      h += `<h2>Лучше всех знают пару</h2><div class="pod2">${pod.map((p, i) => p ? `<div class="${cls[i]}"><i>${medal[i]}</i><b>${esc(p.name)}</b><small>${nums(p.score)} очков</small></div>` : '<span></span>').join('')}</div>`;
+      let h = `<div class="lt rs"><div class="pbrand">${BRAND()}</div><div class="hero">${r.photo ? `<div class="cp" style="background-image:url(${r.photo})"></div>` : ''}<div><div class="k">${esc(r.title || 'Квиз')} · ${esc(date)}</div><h1>${esc(r.couple || 'Итоги квиза')}</h1><p style="margin:0">Играли ${r.n} ${plural(r.n, r.play === 'teams' ? 'команда' : 'гость', r.play === 'teams' ? 'команды' : 'гостя', r.play === 'teams' ? 'команд' : 'гостей')}</p></div></div>`;
+      h += `<h2>${r.mode && r.mode !== 'wedding' ? (r.mode === 'bday' ? 'Лучше всех знают героя вечера' : 'Лучшие игроки') : 'Лучше всех знают пару'}</h2><div class="pod2">${pod.map((p, i) => p ? `<div class="${cls[i]}"><i>${medal[i]}</i><b>${esc(p.name)}</b><small>${nums(p.score)} очков</small></div>` : '<span></span>').join('')}</div>`;
       if (r.tables && r.tables.length) h += `<h2>Лучшие столы</h2>${r.tables.map((t, i) => `<div class="card qq"><b>${['🥇', '🥈', '🥉'][i]} ${esc(t.name)}</b><span class="small">${nums(t.score)} в среднем · ${t.n} ${plural(t.n, 'гость', 'гостя', 'гостей')}</span></div>`).join('')}`;
       if (r.noms && r.noms.length) h += `<h2>Номинации</h2><div class="noms2">${r.noms.map(x => `<div><i>${x[0]}</i><small>${esc(x[1])}</small><b>${esc(x[2])}</b></div>`).join('')}</div>`;
       h += '<h2>Как гости знают вас</h2>';
@@ -2207,7 +2209,7 @@ function renderEditor() {
     `<label class="sw">Последний вопрос ×2<input type="checkbox" id="sX2"></label><label class="sw">Звуки на экране<input type="checkbox" id="sSound"></label>` +
     `<label class="sw">Гости-боты для проверки<input type="checkbox" id="sBots"></label></div></details></div>`) +
     `<div class="panel"><h3>Оформление</h3><div class="lbl" style="margin-top:0">Основной цвет</div><div class="swatches" id="sws"></div>` +
-    `<div class="lbl">Фото пары на заставку ${tip('Появится на экране, пока гости заходят.')}<span id="phLk"></span></div><div class="photoSlot"><div class="ph" id="cPh" role="button" tabindex="0" title="Загрузить фото"></div><div><button class="btn ghost sm" id="cPhB">Загрузить фото</button> <button class="btn ghost sm" id="cPhD" style="display:none">Убрать</button></div><input type="file" accept="image/*" hidden id="cPhF"></div>` +
+    `<div class="lbl">Фото на заставку ${tip('Появится на экране, пока гости заходят.')}<span id="phLk"></span></div><div class="photoSlot"><div class="ph" id="cPh" role="button" tabindex="0" title="Загрузить фото"></div><div><button class="btn ghost sm" id="cPhB">Загрузить фото</button> <button class="btn ghost sm" id="cPhD" style="display:none">Убрать</button></div><input type="file" accept="image/*" hidden id="cPhF"></div>` +
     `<div class="lbl">Wi‑Fi для гостей (по желанию) ${tip('На экране появится QR-код для подключения к Wi‑Fi — выручает, если в зале слабая связь.')}</div><div class="row2"><input class="inp" id="wS" placeholder="Название сети" maxlength="40"><input class="inp" id="wP" placeholder="Пароль" maxlength="60"></div></div>` +
     `<div class="panel" id="formP"></div>` +
     (GAME === 'fact' ? `<div class="qhead"><h2>Факты о гостях</h2><span class="muted" id="qCount"></span></div><div class="hint tipline" style="margin:-4px 0 12px">Имя гостя и факт о нём. Фото — по желанию: появится на экране, когда откроется ответ.</div><div id="qList"></div><div class="addrow one"><button class="btn ghost" id="addFact">+ Факт о госте</button></div></div>` :
@@ -2237,8 +2239,8 @@ function addQ(type) {
 function paintWed() {
   const wed = CFG.mode === 'wedding' || CFG.qs.some(q => q.type === 'couple');
   document.body.classList.toggle('nowed', !wed);
-  if (!document.getElementById('nowedCss')) { const s = document.createElement('style'); s.id = 'nowedCss'; s.textContent = 'body.nowed [data-add=couple],body.nowed .qcard .seg [data-t=couple]{display:none!important}'; document.head.appendChild(s); }
-  const l = $('lCouple'), f = $('fCouple'); if (l) l.textContent = wed ? 'Имена пары' : 'Подзаголовок'; if (f) f.placeholder = wed ? 'Максим и Алина' : 'Например: TEENS PARTY';
+  if (!document.getElementById('nowedCss')) { const s = document.createElement('style'); s.id = 'nowedCss'; s.textContent = 'body.nowed [data-add=couple],body.nowed .qcard .seg [data-t=couple],body.nowed #formP{display:none!important}'; document.head.appendChild(s); }
+  const l = $('lCouple'), f = $('fCouple'); const bd = !wed && CFG.mode === 'bday'; if (l) l.textContent = wed ? 'Имена пары' : bd ? 'Герой вечера' : 'Подзаголовок'; if (f) f.placeholder = wed ? 'Максим и Алина' : bd ? 'Например: Сергею 50!' : 'Например: TEENS PARTY';
 }
 function paintModes() {
   $('modes').innerHTML = Object.keys(MODES).map(k => { const m = MODES[k]; return `<button class="mode${CFG.mode === k ? ' on' : ''}" data-m="${k}"><i>${ICS[m.ic] ? ico(m.ic) : m.ic}</i><b>${m.t}</b><span>${m.d}</span></button>`; }).join('');
@@ -2659,7 +2661,7 @@ function renderLive() {
   else if (stg && G.phase === 'final') cur = `<div class="k">Финал</div><div class="q">На экране все герои вечера. Спасибо!</div>`;
   else if (G.phase === 'lobby') cur = `<div class="k">Лобби</div><div class="q">Гости сканируют QR или вводят код ${G.code ? '<b style="color:var(--gold)">' + fmtCode(G.code) + '</b>' : ''} на ${esc(SHORT)}</div><div class="muted" style="font-size:13px">${G.qs.length} ${plural(G.qs.length, 'вопрос', 'вопроса', 'вопросов')} готово. ${canIntro ? 'Можно представить участников перед стартом.' : 'Нажмите «Начать игру», когда все войдут.'}</div>`;
   else if (G.phase === 'intro') { const E = entities(G); cur = `<div class="k">Знакомство · ${G.ii + 1} из ${E.length}</div><div class="q">${esc((E[G.ii] || {}).name || '')}</div>`; }
-  else if (G.phase === 'final') cur = `<div class="k">Финал</div><div class="q">Победители на экране. Спасибо за игру!</div>` + '<div class="links" style="margin-top:6px">' + (!can('keepsake') ? '<button class="btn ghost sm" id="bResL">💌 Итоги для пары ' + lockTag('keepsake') + '</button>' : G.res ? '<button class="btn gold sm" id="bRes">💌 Итоги для пары</button>' : G.net ? '<span class="muted" style="font-size:13px">Готовим итоги для пары…</span>' : '') +
+  else if (G.phase === 'final') cur = `<div class="k">Финал</div><div class="q">Победители на экране. Спасибо за игру!</div>` + '<div class="links" style="margin-top:6px">' + (!can('keepsake') ? '<button class="btn ghost sm" id="bResL">💌 Итоги на память ' + lockTag('keepsake') + '</button>' : G.res ? '<button class="btn gold sm" id="bRes">💌 Итоги на память</button>' : G.net ? '<span class="muted" style="font-size:13px">Готовим итоги…</span>' : '') +
       '<button class="btn ghost sm" id="bXls">⬇ CSV для Excel ' + lockTag('excel') + '</button></div>';
   else if (q) {
     const okT = q.type === 'open' ? '✓ ' + esc(q.ans || '') : q.type === 'number' ? `✓ ${numTxt(q.num, hasRng(q) ? q.num2 : null)} ${esc(q.unit || '')}` : q.type === 'couple' ? '💍 ответ даст пара' : '✓ ' + q.ok.map(i => L[i] + ' — ' + esc(q.opts[i].t || 'фото')).join(', ');
@@ -2728,7 +2730,7 @@ function coupleMenu() {
 }
 function resultsMenu() {
   const u = resLink(G.res);
-  modal(`<h3>Итоги для пары</h3><p class="muted" style="margin:0">Красивая страница с победителями, номинациями и тем, как гости знают пару. Отправьте молодым — её можно сохранить в PDF.</p>${linkBox(u, 'mq')}<div style="display:flex;gap:8px"><a class="btn gold" href="${esc(u)}" target="_blank" style="flex:1">Открыть</a><button class="btn ghost" data-close style="flex:1">Закрыть</button></div>`,
+  modal(`<h3>Итоги на память</h3><p class="muted" style="margin:0">Красивая страница с победителями, номинациями и тем, как гости знают героев вечера. Отправьте её виновникам торжества — её можно сохранить в PDF.</p>${linkBox(u, 'mq')}<div style="display:flex;gap:8px"><a class="btn gold" href="${esc(u)}" target="_blank" style="flex:1">Открыть</a><button class="btn ghost" data-close style="flex:1">Закрыть</button></div>`,
     b => { qr(b.querySelector('#mq'), u, 400); wireCopy(b); });
 }
 function render() { if (G) renderLive(); else if (!edBuilt) renderEditor(); }
