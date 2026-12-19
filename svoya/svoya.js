@@ -637,13 +637,19 @@ function fitText(el, box, min = .45) {
 /* логотип сверху слева; вместо него — код игры; поверх всего — большой QR */
 function stageChrome(root, S) {
   const cm = root.querySelector('.codem'), qo = root.querySelector('.qrov'), br = root.querySelector('.brandm'); if (!cm) return;
-  const showCode = !!(S && S.qrz && S.code && S.ph !== 'lobby'), showQr = !!(S && S.qrb && S.ph !== 'lobby');
+  const showCode = !!(S && S.qrz && S.code && S.ph !== 'lobby'), showQr = !!(S && S.qrb);
   cm.classList.toggle('on', showCode); br.classList.toggle('off', (showCode && !(S && S.lgp)) || !!(S && S.lgh));
   if (!br._drag) { const p = S && S.lgp; br.classList.toggle('free', !!p); br.style.left = p ? p.x + '%' : ''; br.style.top = p ? p.y + '%' : ''; br.style.fontSize = S && S.lgs && S.lgs !== 1 ? `calc(1.5625cqw * ${S.lgs})` : ''; }
   const ch = showCode ? `${esc(SHORT)} · код <b>${fmtCode(S.code)}</b>` : ''; if (cm._h !== ch) { cm._h = ch; cm.innerHTML = ch; }
   qo.classList.toggle('on', showQr);
   const qk = showQr ? S.id + S.code : ''; if (qo._k !== qk) { qo._k = qk; qo.innerHTML = showQr ? `<div class="joinc"><div class="qr"></div><div class="u">${esc(SHORT)}</div><small>код игры</small><div class="cd">${S.code ? fmtCode(S.code) : '······'}</div></div>` : ''; if (showQr) qr(qo.querySelector('.qr'), `${location.origin}${location.pathname}?view=play&g=${S.id}`, 600); }
 }
+/* ведущий: тап по QR в превью экрана — крупный QR поверх размытого фона; тап по нему — закрыть */
+document.addEventListener('click', e => {
+  if (typeof G === 'undefined' || !G || !e.target.closest) return;
+  const st = e.target.closest('.stage'); if (!st) return;
+  if (e.target.closest('.qrov.on') || (e.target.closest('.joinc') && !G.qrb)) { e.preventDefault(); A.qrbig(); }
+});
 /* лого на экране: перетаскивание мышью в превью ведущего, двойной клик — на место */
 function logoDrag(root) {
   const br = root && root.querySelector('.brandm'); if (!br || br._dg) return; br._dg = 1; br.classList.add('drg'); br.title = 'Перетащите лого куда нужно. Двойной клик — вернуть на место';
