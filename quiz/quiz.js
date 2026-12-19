@@ -2810,7 +2810,7 @@ function bootHost() {
   });
   if (MIX) { const sv = ls('get', KEY_LIVE), rg = P.get('rg'); if (!(sv && rg && sv.id === rg)) ls('del', KEY_LIVE); } /* обновили страницу микса — продолжаем тот же раунд */
   const saved = ls('get', KEY_LIVE);
-  if (saved && saved.net && saved.phase !== 'final' && Date.now() - (saved.ts || 0) < 6 * 3600e3) { G = saved; ['players', 'ans', 'cpl', 'prevRank', 'banned'].forEach(k => { G[k] = G[k] || {}; }); }
+  if (saved && saved.net && saved.phase !== 'final' && Date.now() - (saved.ts || 0) < 6 * 3600e3 && !(GAME === 'quiz' && !MIX && P.get('tpl') && tplCfg(P.get('tpl')))) { G = saved; ['players', 'ans', 'cpl', 'prevRank', 'banned'].forEach(k => { G[k] = G[k] || {}; }); }
   else { ls('del', KEY_LIVE); send({ type: 'reset' }); }
   const KEY_BAK = GAME === 'fact' ? 'pbf_cfg_bak' : 'pbq_cfg_bak';
   // ?demo=1 — сразу запускаем готовый демо-квиз (черновик ведущего сохраняем в резерв)
