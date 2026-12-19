@@ -974,6 +974,9 @@ function tplXmas() {
     C("🌍 Раунд 3 · Вокруг света", "Как в Германии называют рождественскую ярмарку?", ["Weihnachtsmarkt", "Oktoberfest", "Karneval", "Biergarten"]),
     C("🌍 Раунд 3 · Вокруг света", "Финал! На картине Брейгеля семья приходит на перепись в заснеженный город. Кто они?", ["Иосиф и Мария", "Авраам и Сарра", "Адам и Ева", "Захария и Елисавета"], { type: 'photo', img: "u:https://commons.wikimedia.org/wiki/Special:FilePath/Pieter_Bruegel_the_Elder_-_The_Census_at_Bethlehem_-_WGA03379.jpg?width=1200" })
   ];
+  /* у каждого вопроса своя рождественская музыка на фоне */
+  const BG = [['ZnDmmiiFSUU', 5], ['rqxMvvptf9I', 58], ['N8NcQzMQN_U', 12], ['gset79KMmt0', 39], ['xj72qxfib_E', 37], ['EM2Fnp_qnE8', 52], ['WSUFzC6_fp8', 24], ['yXQViqx6GMY', 52], ['xviBEvbxgZ0', 20], ['VAMzAIH12yc', 32], ['jnXxxKZ57Tw', 48], ['E8gmARGvPlI', 18], ['LUjn3RpkcKY', 38], ['F_kpicExVC4', 15], ['3Avycrez66o', 65], ['Mesf2_Ywh6g', 43], ['r1uJPGRfO5Y', 56], ['jH8HCdDcRjI', 32], ['FtQGS1OWSno', 54], ['olO9KzXkONc', 18], ['N0NCpe9O1RU', 38], ['_ZOFIsNnDOI', 42], ['WoJe_M5hwSM', 12], ['GAs67cRfmQI', 12], ['tXJsKdX_Pj0', 0], ['zm4VcCdZ84U', 8], ['ifCWN5pJGIE', 88], ['L0MK7qz13bU', 60], ['wtHra9tFISY', 40], ['P8LuKI7cSkU', 85]];
+  qs.forEach((q, k) => { q.bg = { yt: BG[k][0], t0: BG[k][1] }; });
   return { id: uid(10), title: 'Рождественский квиз', couple: 'TEENS PARTY Christmas', mode: 'corp',
     s: Object.assign({}, MODES.corp.s, { play: 'solo', tables: 10, lastX2: true, sound: true, every: 5 }), bots: false,
     accent: '#ff5a1f', photo: '', wifi: { ssid: '', pass: '' }, form: '', facts: [], qs, updated: Date.now() };
@@ -1309,7 +1312,7 @@ function scrOf(g) {
   const rev = g.phase === 'reveal' || g.phase === 'board' || g.phase === 'final';
   const v = JSON.parse(JSON.stringify(g));
   delete v.snap; delete v.rkey; delete v.banned;
-  v.qs = v.qs.map((q, i) => { const o = { type: q.type, text: q.text || '', img: q.img || '', opts: (q.opts || []).map(x => ({ t: x.t || '', img: x.img || '' })), unit: q.unit || '', ok: [], num: null, x2: !!q.x2, fact: q.fact ? 1 : 0, hp: q.hp || '', aimg: q.aimg || '', blur: q.blur ? 1 : 0, qm: mdOk(q.qm) ? q.qm : null, am: mdOk(q.am) ? q.am : null, pts: qPts(q), bonus: q.bonus ? 1 : 0, rn: q.rn || '', rb: q.rb ? 1 : 0, ans: '', smin: slR(q) ? slR(q)[0] : null, smax: slR(q) ? slR(q)[1] : null, sst: slR(q) ? slR(q)[2] : 1 }; if (rev && i === g.qi) { o.ans = q.ans || ''; o.ok = q.ok || []; o.num = q.num == null || q.num === '' ? null : +q.num; if (hasRng(q)) { o.rng = 1; o.num2 = +q.num2; } } return o; });
+  v.qs = v.qs.map((q, i) => { const o = { type: q.type, text: q.text || '', img: q.img || '', opts: (q.opts || []).map(x => ({ t: x.t || '', img: x.img || '' })), unit: q.unit || '', ok: [], num: null, x2: !!q.x2, fact: q.fact ? 1 : 0, hp: q.hp || '', aimg: q.aimg || '', blur: q.blur ? 1 : 0, qm: mdOk(q.qm) ? q.qm : null, am: mdOk(q.am) ? q.am : null, pts: qPts(q), bonus: q.bonus ? 1 : 0, rn: q.rn || '', rb: q.rb ? 1 : 0, bg: q.bg && q.bg.yt ? { yt: q.bg.yt, t0: +q.bg.t0 || 0 } : null, ans: '', smin: slR(q) ? slR(q)[0] : null, smax: slR(q) ? slR(q)[1] : null, sst: slR(q) ? slR(q)[2] : 1 }; if (rev && i === g.qi) { o.ans = q.ans || ''; o.ok = q.ok || []; o.num = q.num == null || q.num === '' ? null : +q.num; if (hasRng(q)) { o.rng = 1; o.num2 = +q.num2; } } return o; });
   const a = {}; if (g.qi >= 0) a['q' + g.qi] = g.ans[g.qi] || {}; v.ans = a;
   const c = g.cpl[g.qi] || {};
   v.cpl = {}; if (g.qi >= 0) v.cpl['q' + g.qi] = rev ? c : { groom: c.groom != null ? 9 : null, bride: c.bride != null ? 9 : null };
@@ -1323,7 +1326,7 @@ function fixScr(v) {
   Object.keys(v.players).forEach(k => { const p = v.players[k]; p.times = p.times || []; p.score = p.score || 0; });
   const a = {}; if (v.ans && v.ans['q' + v.qi]) a[v.qi] = v.ans['q' + v.qi]; v.ans = a;
   const c = {}; if (v.cpl && v.cpl['q' + v.qi]) c[v.qi] = v.cpl['q' + v.qi]; v.cpl = c;
-  v.qs = (v.qs || []).map(q => { q = q || {}; return { type: q.type || 'choice', text: q.text || '', img: q.img || '', opts: (q.opts || []).map(o => ({ t: (o && o.t) || '', img: (o && o.img) || '' })), unit: q.unit || '', ok: q.ok || [], num: q.num, rng: q.rng ? 1 : 0, num2: q.num2 == null ? null : q.num2, x2: !!q.x2, fact: q.fact ? 1 : 0, hp: q.hp || '', aimg: q.aimg || '', blur: q.blur ? 1 : 0, qm: q.qm || null, am: q.am || null, pts: q.pts || 0, bonus: q.bonus ? 1 : 0, rn: q.rn || '', rb: q.rb ? 1 : 0, ans: q.ans || '', smin: q.smin == null ? null : q.smin, smax: q.smax == null ? null : q.smax, sst: q.sst || 1 }; });
+  v.qs = (v.qs || []).map(q => { q = q || {}; return { type: q.type || 'choice', text: q.text || '', img: q.img || '', opts: (q.opts || []).map(o => ({ t: (o && o.t) || '', img: (o && o.img) || '' })), unit: q.unit || '', ok: q.ok || [], num: q.num, rng: q.rng ? 1 : 0, num2: q.num2 == null ? null : q.num2, x2: !!q.x2, fact: q.fact ? 1 : 0, hp: q.hp || '', aimg: q.aimg || '', blur: q.blur ? 1 : 0, qm: q.qm || null, am: q.am || null, pts: q.pts || 0, bonus: q.bonus ? 1 : 0, rn: q.rn || '', rb: q.rb ? 1 : 0, bg: q.bg || null, ans: q.ans || '', smin: q.smin == null ? null : q.smin, smax: q.smax == null ? null : q.smax, sst: q.sst || 1 }; });
   v.aw = v.aw || {};
   return v;
 }
@@ -1421,14 +1424,18 @@ const BGM = {
     /* прогрев: беззвучно запускаем и ставим на паузу в начале — потом старт мгновенный */
     f.addEventListener('load', () => setTimeout(() => { if (this.on) return; this.c('mute'); this.c('playVideo'); setTimeout(() => { if (this.on) return; this.c('pauseVideo'); this.c('seekTo', [0, true]); this.c('unMute'); this.c('setVolume', [this.vol]); this.ready = 1; }, 900); }, 400)); },
   c(func, args) { try { this.f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: args || [] }), '*'); } catch (e) {} },
-  start(delay) {
+  /* bg — своя музыка вопроса { yt, t0 }; без неё — общий трек */
+  start(delay, bg) {
     this.prep(); clearTimeout(this.tm); this.on = true;
-    const go = () => { if (!this.on) return; if (!this.ready && Date.now() - this.at < 2500) { this.tm = setTimeout(go, 100); return; } this.c('unMute'); this.c('setVolume', [this.vol]); this.c('playVideo'); };
+    const want = bg && bg.yt ? bg.yt : this.id, t0 = bg && bg.yt ? +bg.t0 || 0 : 0;
+    const go = () => { if (!this.on) return; if (!this.ready && Date.now() - this.at < 2500) { this.tm = setTimeout(go, 100); return; } this.c('unMute'); this.c('setVolume', [this.vol]);
+      if (want !== (this.cur || this.id)) { this.cur = want; this.t0 = t0; this.c('loadVideoById', [{ videoId: want, startSeconds: t0 }]); }
+      else { if (t0 || this.t0) this.c('seekTo', [t0, true]); this.t0 = t0; this.c('playVideo'); } };
     this.tm = setTimeout(go, Math.max(0, delay || 0));
   },
   stop() {
     if (!this.on) return; this.on = false; clearTimeout(this.tm); if (!this.f) return;
-    let v = this.vol; const step = () => { if (this.on) return; v -= 7; if (v > 0) { this.c('setVolume', [v]); this.tm = setTimeout(step, 70); } else { this.c('pauseVideo'); this.c('seekTo', [0, true]); this.c('setVolume', [this.vol]); } }; step();
+    let v = this.vol; const step = () => { if (this.on) return; v -= 7; if (v > 0) { this.c('setVolume', [v]); this.tm = setTimeout(step, 70); } else { this.c('pauseVideo'); this.c('seekTo', [this.t0 || 0, true]); this.c('setVolume', [this.vol]); } }; step();
   }
 };
 const bgmFor = (g, snd) => !!(snd && g && g.phase === 'question' && g.s && g.s.bgm !== false && !isStage(g) && g.qs[g.qi] && !(mdOk(g.qs[g.qi].qm) && g.qs[g.qi].qm.k !== 'image'));
@@ -1566,7 +1573,7 @@ function syncQz(box, g) {
 }
 function updScreen(box, g, snd) {
   if (snd && g && g.s && g.s.bgm !== false) BGM.prep();
-  if (bgmFor(g, snd)) { if (!BGM.on) BGM.start(g.t0 - now() - 400); } else BGM.stop();
+  if (bgmFor(g, snd)) { const bq = g.qs[g.qi], bk = g.qi + ':' + ((bq.bg && bq.bg.yt) || ''); if (!BGM.on || BGM.k !== bk) { BGM.k = bk; BGM.start(g.t0 - now() - 400, bq.bg); } } else { BGM.k = ''; BGM.stop(); }
   if (!g || !box) return;
   try { xLayer(box, g); } catch (e) { console.warn('xLayer', e); }
   syncQz(box, g);
