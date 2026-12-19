@@ -109,6 +109,42 @@ const blankQ = () => ({ q: '', a: '', qm: blankM(), am: blankM() });
 const S5 = (arr) => arr.map(([q, a]) => Object.assign(blankQ(), { q, a }));
 /* пример: музыкальная «Своя игра» — 2 раунда × 5 категорий × 5 вопросов */
 function YQ(q, a, id, t0, t1, a0, a1) { const u = 'https://youtu.be/' + id; return { q, a, qm: { k: 'audio', src: u, t0, t1 }, am: { k: 'audio', src: u, t0: a0, t1: a1 } }; }
+/* ?tpl=xmas — «Рождественская своя игра» для TEENS PARTY Christmas: 1 раунд × 5 категорий × 5 вопросов */
+function xmasCfg() {
+  return { id: uid(10), title: 'Рождественская своя игра', acc: DEF_ACC, minus: true, mode: 'buzz', updated: Date.now(),
+    rounds: [{ n: 'Угадай мелодию · Рождество', vals: [100, 200, 300, 400, 500], cats: [
+      { n: "Рождественские хиты", qs: [
+        YQ("Угадайте песню", "Mariah Carey — «All I Want for Christmas Is You»", 'yXQViqx6GMY', 0, 15, 52, 77),
+        YQ("Угадайте песню", "Wham! — «Last Christmas»", 'E8gmARGvPlI', 0, 15, 18, 43),
+        YQ("Кто исполняет?", "Ariana Grande — «Santa Tell Me»", 'jnXxxKZ57Tw', 26, 41, 48, 73),
+        YQ("Кто исполняет?", "Sia — «Snowman»", 'gset79KMmt0', 0, 15, 39, 64),
+        YQ("Кто исполняет?", "Kelly Clarkson — «Underneath the Tree»", 'EM2Fnp_qnE8', 29, 44, 52, 77)] },
+      { n: "Рождество в мультфильмах", qs: [
+        YQ("Из какого мультфильма эта музыка?", "«Холодное сердце» — Let It Go", 'L0MK7qz13bU', 0, 15, 60, 85),
+        YQ("Из какого мультфильма эта музыка?", "«Гринч» — Tyler, The Creator", 'GAs67cRfmQI', 0, 15, 12, 37),
+        YQ("Угадайте песню", "«Do You Want to Build a Snowman?» («Холодное сердце»)", 'zm4VcCdZ84U', 0, 15, 8, 33),
+        YQ("Из какого мультфильма эта музыка?", "«Клаус» — Zara Larsson, «Invisible»", 'Mesf2_Ywh6g', 4, 19, 43, 68),
+        YQ("Из какого мультфильма эта музыка?", "«Полярный экспресс» — Josh Groban, «Believe»", '3Avycrez66o', 12, 27, 65, 90)] },
+      { n: "Саундтреки фильмов", qs: [
+        YQ("Из какого фильма эта музыка?", "«Один дома» — Somewhere in My Memory", 'N0NCpe9O1RU', 0, 15, 38, 63),
+        YQ("Из какого фильма эта музыка?", "«Гарри Поттер» — Hedwig’s Theme", 'wtHra9tFISY', 0, 15, 40, 65),
+        YQ("Из какого фильма эта музыка?", "«Гринч — похититель Рождества» — Where Are You Christmas?", 'FtQGS1OWSno', 0, 15, 54, 79),
+        YQ("Из какого фильма эта музыка?", "«Один дома 2» — All Alone on Christmas", 'r1uJPGRfO5Y', 3, 18, 56, 81),
+        YQ("Из какого фильма эта музыка?", "«Рождественские хроники» — Santa Claus Is Back in Town", '_ZOFIsNnDOI', 12, 27, 42, 67)] },
+      { n: "Русские новогодние", qs: [
+        YQ("Угадайте песню", "«В лесу родилась ёлочка»", 'WoJe_M5hwSM', 0, 15, 12, 37),
+        YQ("Угадайте песню", "«Кабы не было зимы» («Зима в Простоквашино»)", 'F_kpicExVC4', 0, 15, 15, 40),
+        YQ("Кто исполняет?", "Дискотека Авария — «Новогодняя»", 'xviBEvbxgZ0', 0, 15, 20, 45),
+        YQ("Угадайте песню", "Лариса Долина — «Три белых коня»", 'xj72qxfib_E', 0, 15, 37, 62),
+        YQ("Кто исполняет?", "Людмила Гурченко — «Пять минут»", 'jH8HCdDcRjI', 5, 20, 32, 57)] },
+      { n: "Рождественские гимны", qs: [
+        YQ("Угадайте песню", "«Тихая ночь» (Silent Night) — Pentatonix", 'olO9KzXkONc', 0, 15, 18, 43),
+        YQ("Угадайте песню", "«Joy to the World» — Chris Tomlin", 'rqxMvvptf9I', 8, 23, 58, 83),
+        YQ("Угадайте песню", "«Angels We Have Heard on High» — Pentatonix", 'VAMzAIH12yc', 0, 15, 32, 57),
+        YQ("Угадайте песню", "«Mary, Did You Know?» — Pentatonix", 'ifCWN5pJGIE', 0, 15, 88, 113),
+        YQ("Угадайте песню", "«O Holy Night» — Hillsong Worship", 'P8LuKI7cSkU', 15, 30, 85, 110)] }
+    ] }] };
+}
 function sampleCfg() {
   const S = 'Угадайте песню', Z = 'Откуда эта заставка?', Snd = 'Что это за звук?', F = 'Из какого фильма эта музыка?';
   const H = (a, id, a0, a1) => YQ(S, a, id, 10, 25, a0 || 55, a1 || 85);
@@ -1338,10 +1374,11 @@ function bootHost() {
     return;
   }
   const live = ls('get', KEY_LIVE);
-  const OPEN = P.get('open'), DEMO = !!P.get('demo'); if (OPEN || P.get('new') || DEMO) try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  const OPEN = P.get('open'), DEMO = !!P.get('demo'), TPLX = P.get('tpl') === 'xmas'; if (OPEN || P.get('new') || DEMO || TPLX) try { history.replaceState(null, '', location.pathname); } catch (e) {}
   if (DEMO) { CFG = normCfg(sampleCfg()); newGame(); ['Индейки', 'Пироги'].forEach(n => { const id = 'm' + uid(8); G.players[id] = { id, name: n, score: 0, man: 1 }; }); publish(); accLoad().then(() => { if (G) renderLive(); }); renderTop(); return; }
   if (P.get('new')) { CFG = normCfg(sampleCfg()); ls('set', KEY_CFG, CFG); }
-  if (live && live.id && !OPEN && !P.get('new')) { G = live; G.netOn = false; renderLive(true); startNet(); }
+  if (TPLX) { CFG = normCfg(xmasCfg()); ls('set', KEY_CFG, CFG); }
+  if (live && live.id && !OPEN && !P.get('new') && !TPLX) { G = live; G.netOn = false; renderLive(true); startNet(); }
   else renderEditor();
   accLoad().then(() => {
     if (G) { renderLive(); return; }
