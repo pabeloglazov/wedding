@@ -97,6 +97,8 @@ const unlocked = () => !!(ACC.info && ACC.info.unlocked);
 const myTier = () => unlocked() ? (TIER[ACC.info.tier] ? ACC.info.tier : 'pro') : 'demo';
 const canColor = () => TIER[myTier()].r >= TIER.pro.r;
 const teamCap = () => unlocked() ? (ACC.info.max || TIER[myTier()].max) : DEMO_MAX;
+/* игра, начатая до загрузки тарифа (демо, 3 команды), получает лимит тарифа, как только он загрузился */
+function liftCap() { if (G && unlocked() && (G.demo || G.cap !== teamCap())) { G.demo = false; G.cap = teamCap(); publish(); } }
 const wsKey = () => ACC.info && /^[0-9a-f]{64}$/.test(ACC.info.ws || '') ? ACC.info.ws : '';
 function goLogin() { try { localStorage.setItem('pb_next', 'svoya'); } catch (e) {} location.href = '../host/'; }
 
@@ -1373,7 +1375,7 @@ function bootHost() {
     if (!G) $('app').innerHTML = '<div class="wrap"><p class="muted">Загружаем раунд…</p></div>';
     accLoad().then(() => netReady).then(ok => {
       const k = wsKey();
-      if (G) { renderLive(); return; }
+      if (G) { liftCap(); renderLive(); return; }
       if (!ok || !k || !OPEN) { window.parent.postMessage({ pbmix: 'err', msg: 'Не получилось открыть игру' }, location.origin); return; }
       ref(`ws/${k}/sq/${OPEN}`).once('value').then(x => { if (!x.val()) throw 0; CFG = normCfg(x.val()); newGame(); }).catch(() => window.parent.postMessage({ pbmix: 'err', msg: 'Не получилось открыть игру' }, location.origin));
     });
@@ -1387,7 +1389,7 @@ function bootHost() {
   if (live && live.id && !OPEN && !P.get('new') && !TPLX) { G = live; G.netOn = false; renderLive(true); startNet(); }
   else renderEditor();
   accLoad().then(() => {
-    if (G) { renderLive(); return; }
+    if (G) { liftCap(); renderLive(); return; }
     renderEditor();
     const k = wsKey();
     netReady.then(ok => {
